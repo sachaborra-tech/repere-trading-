@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light" data-accent="cyan">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repère – navigation intérieure</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF3F7;--card:rgba(255,255,255,.72);--ink:#14222E;--sub:#5B6B78;--line:rgba(20,34,46,.12);--ac:#0891B2;--acs:#CFF1F8;--on:#fff;--fs:16px;box-sizing:border-box}
+:root[data-accent=violet]{--ac:#7C5CD6;--acs:#E5DEFA}
+:root[data-theme=dark]{--bg:#0E151C;--card:rgba(30,42,54,.7);--ink:#E8F0F6;--sub:#9AAAB8;--line:rgba(232,240,246,.14);--acs:#173844}
+:root[data-theme=dark][data-accent=violet]{--acs:#2A2350}
+:root[data-theme=contrast]{--bg:#fff;--card:#fff;--ink:#000;--sub:#000;--line:#000;--ac:#003A8C;--acs:#FFE600;--on:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:400 var(--fs)/1.5 Sora,system-ui,sans-serif;display:flex;justify-content:center;padding-top:env(safe-area-inset-top,0px)}
+#app{width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;position:relative}
+header{padding:16px 18px 8px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.15em;margin:0;font-weight:600}
+.sub{color:var(--sub);font-size:.85em;margin:0}
+main{flex:1;overflow-y:auto;padding:0 18px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.row{display:flex;gap:10px}
+.sc{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 6px;font:inherit;font-size:.85em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:84px;backdrop-filter:blur(14px)}
+.sc svg{width:28px;height:28px;stroke:var(--ac);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sc:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input[type=search]{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:13px 14px;font:inherit;margin:0 0 12px}
+.btn{background:var(--ac);color:var(--on);border:0;border-radius:14px;padding:12px 16px;font:inherit;font-weight:500;cursor:pointer}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:7px 13px;font:inherit;font-size:.85em;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac)}
+nav{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--line);border-radius:26px;display:flex;justify-content:space-around;align-items:center;padding:8px 6px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+nav button{background:none;border:0;color:var(--sub);font:inherit;font-size:.7em;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;cursor:pointer;min-width:58px}
+nav button[aria-current=true]{color:var(--ac);font-weight:600}
+nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .scan{background:var(--ac);color:var(--on);width:58px;height:58px;border-radius:50%;margin-top:-26px;border:4px solid var(--bg);min-width:0;justify-content:center;padding:0}
+nav .scan svg{stroke:var(--on)}
+.step{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.dot{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acs);color:var(--ink);display:grid;place-items:center;font-size:.8em;font-weight:600}
+.ar{height:170px;border-radius:16px;background:linear-gradient(160deg,#1c2b38,#31485a);position:relative;overflow:hidden;display:grid;place-items:center;color:#fff}
+.ar svg{width:84px;height:84px;stroke:#7FE3F5;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:fl 1.6s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.ar svg{animation:none}}
+.alert{background:#B3261E;color:#fff;border-radius:16px;padding:14px;margin:0 0 12px}
+.big .sc{min-height:110px;font-size:1.05em}
+.kid h1:after{content:" ★"}
+.kid{--ac:#E0671F}
+label.t{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+label.t:first-of-type{border-top:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div><h1>Repère</h1><p class="sub" id="lieu">Gare centrale, Bruxelles · hors ligne disponible</p></div><button class="chip" id="evac" aria-label="Alerte évacuation">Alerte</button></header>
+<main>
+<div id="alerte" class="alert" hidden><b>Évacuation</b><br>Rejoignez la sortie la plus proche. Suivez les flèches vertes.<div style="margin-top:10px"><button class="btn g" style="color:#fff;border-color:#fff" data-go="sortie">Itinéraire vers la sortie</button></div></div>
+
+<section id="v-home">
+<input type="search" id="q" placeholder="Salle 204, guichet, pharmacie" aria-label="Rechercher un lieu">
+<div class="row" id="sc">
+<button class="sc" data-go="toilettes"><svg viewBox="0 0 24 24"><circle cx="8" cy="5" r="2"/><circle cx="16" cy="5" r="2"/><path d="M6 9h4l1 6H5zM14 9h4l1 6h-6zM8 15v5M16 15v5"/></svg>Toilettes</button>
+<button class="sc" data-go="sortie"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sortie</button>
+<button class="sc" data-go="ascenseur"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 10l3-3 3 3M9 14l3 3 3-3"/></svg>Ascenseur</button>
+</div>
+<div class="card" style="margin-top:12px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b>Plan du lieu</b><span class="sub">Étage <span id="fl">0</span></span></div>
+<svg id="plan" viewBox="0 0 300 220" role="img" aria-label="Plan en 3D par étage" style="width:100%;margin-top:6px"></svg>
+<div class="row" style="justify-content:center;margin-top:6px" id="floors"></div>
+</div>
+<div class="card"><b>Services utiles</b>
+<div class="step"><span class="dot">A</span><div>Ascenseurs<p class="sub">Étage 0 · 30 m</p></div></div>
+<div class="step"><span class="dot">E</span><div>Escalators<p class="sub">Étage 0 · 55 m</p></div></div>
+<div class="step"><span class="dot">P</span><div>Parking B<p class="sub">Étage -1 · 120 m</p></div></div>
+</div>
+</section>
+
+<section id="v-guide" hidden>
+<button class="btn g" data-go="home">Retour</button>
+<h1 id="gt" style="margin:12px 0 4px"></h1>
+<p class="sub" id="gs"></p>
+<div class="ar" style="margin:12px 0"><svg viewBox="0 0 24 24"><path d="M12 20V6M6 12l6-6 6 6"/></svg></div>
+<div class="card" id="steps"></div>
+<div class="row"><button class="btn" id="speak">Lire à voix haute</button><button class="btn g" id="stop">Arrêter</button></div>
+</section>
+
+<section id="v-scan" hidden>
+<h1 style="margin:0 0 4px">Scanner le lieu</h1>
+<p class="sub">Pointez la caméra vers l’entrée ou un panneau. Le Bluetooth et le Wi-Fi complètent la position.</p>
+<div class="ar" style="margin:14px 0;height:240px"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 12h8"/></svg></div>
+<div class="card"><label class="t">Détection automatique<input type="checkbox" checked></label><label class="t">Mode hors ligne<input type="checkbox" checked></label></div>
+<button class="btn" style="width:100%" id="found">Lieu reconnu : Gare centrale</button>
+</section>
+
+
+<section id="v-menu" hidden>
+<h1 style="margin:0 0 10px">Réglages</h1>
+<div class="card">
+<label class="t">Mode simplifié seniors<input type="checkbox" id="senior"></label>
+</div>
+<div class="card"><b>Taille du texte</b>
+<input type="range" id="fs" min="14" max="22" value="16" style="width:100%" aria-label="Taille du texte"></div>
+<div class="card"><b>Apparence</b>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px" id="th">
+<button class="chip" data-t="light" aria-pressed="true">Clair</button><button class="chip" data-t="dark" aria-pressed="false">Sombre</button><button class="chip" data-t="contrast" aria-pressed="false">Contraste élevé</button></div>
+<div style="display:flex;gap:8px;margin-top:10px" id="ac"><button class="chip" data-a="cyan" aria-pressed="true">Cyan</button><button class="chip" data-a="violet" aria-pressed="false">Violet</button></div></div>
+</section>
+</main>
+<nav id="nav">
+<button data-v="home" aria-current="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Accueil</button>
+<button data-v="plan"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Plan</button>
+<button data-v="scan"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 12h8"/></svg>Scanner</button>
+
+<button data-v="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+</nav>
+</div>
+<script>
+var $=function(s){return document.querySelector(s)},R=document.documentElement;
+var D={
+toilettes:{t:"Toilettes",s:"À 45 m · environ 1 min",p:["Allez tout droit jusqu’au grand escalier.","Tournez à gauche au panneau bleu.","Les toilettes sont à droite, après le guichet 2."]},
+sortie:{t:"Sortie",s:"Sortie principale à 80 m",p:["Suivez les flèches vers le hall central.","Passez les portiques de contrôle.","La sortie principale est devant vous."]},
+ascenseur:{t:"Ascenseur",s:"À 30 m · accessible PMR",p:["Avancez de 20 mètres vers le panneau bleu.","L’ascenseur est à gauche, près du guichet 3."]},
+salle:{t:"Salle 204",s:"Étage 2 · environ 3 min",p:["Prenez l’ascenseur jusqu’à l’étage 2.","Sortez et tournez à droite.","La salle 204 est la troisième porte à gauche."]}};
+var cur="home";
+function show(v){["home","guide","scan","menu"].forEach(function(k){$("#v-"+k).hidden=(k!==v)});cur=v;
+var n=v==="guide"?"home":(v==="home"?"home":v);
+document.querySelectorAll("#nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===n)});$("main").scrollTop=0}
+function guide(k){var d=D[k]||D.salle;
+$("#gt").textContent=d.t;$("#gs").textContent=d.s;
+$("#steps").innerHTML=d.p.map(function(x,i){return '<div class="step"><span class="dot">'+(i+1)+'</span><div>'+x+'</div></div>'}).join("");
+show("guide")}
+document.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g){var k=g.dataset.go;if(k==="home")show("home");else guide(k);return}
+var v=e.target.closest("#nav [data-v]");if(v){var x=v.dataset.v;if(x==="plan"){show("home");$("#plan").scrollIntoView({behavior:"smooth",block:"center"})}else show(x)}});
+$("#found").onclick=function(){show("home")};
+$("#evac").onclick=function(){var a=$("#alerte");a.hidden=!a.hidden;show("home")};
+var fl=0;
+function draw(){var s="";for(var i=2;i>=0;i--){var y=30+(2-i)*55,on=i===fl;
+s+='<g opacity="'+(on?1:.45)+'"><path d="M150 '+y+'L250 '+(y+25)+'L150 '+(y+50)+'L50 '+(y+25)+'Z" fill="'+(on?'var(--acs)':'none')+'" stroke="var(--ac)" stroke-width="'+(on?2.5:1.5)+'"/>';
+if(on){s+='<circle cx="120" cy="'+(y+28)+'" r="6" fill="var(--ac)"/><circle cx="180" cy="'+(y+20)+'" r="6" fill="#2E9E5B"/><rect x="146" y="'+(y+16)+'" width="9" height="9" fill="var(--ink)"/>'}
+s+='</g>'}
+$("#plan").innerHTML=s;$("#fl").textContent=fl}
+$("#floors").innerHTML=[0,1,2].map(function(i){return '<button class="chip" data-f="'+i+'" aria-pressed="'+(i===0)+'">Étage '+i+'</button>'}).join("");
+$("#floors").onclick=function(e){var b=e.target.closest("[data-f]");if(!b)return;fl=+b.dataset.f;document.querySelectorAll("#floors .chip").forEach(function(c){c.setAttribute("aria-pressed",c===b)});draw()};
+draw();
+function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="fr-BE";speechSynthesis.speak(u)}catch(e){}}
+$("#speak").onclick=function(){say($("#gt").textContent+". "+[].map.call(document.querySelectorAll("#steps .step div:last-child"),function(x){return x.textContent}).join(" ")) };
+$("#stop").onclick=function(){try{speechSynthesis.cancel()}catch(e){}};
+$("#q").addEventListener("keydown",function(e){if(e.key==="Enter")guide("salle")});
+$("#fs").oninput=function(){R.style.setProperty("--fs",this.value+"px")};
+$("#senior").onchange=function(){$("#sc").classList.toggle("big",this.checked);if(this.checked){$("#fs").value=20;R.style.setProperty("--fs","20px")}};
+$("#th").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;R.dataset.theme=b.dataset.t;document.querySelectorAll("#th .chip").forEach(function(c){c.setAttribute("aria-pressed",c===b)})};
+$("#ac").onclick=function(e){var b=e.target.closest("[data-a]");if(!b)return;R.dataset.accent=b.dataset.a;document.querySelectorAll("#ac .chip").forEach(function(c){c.setAttribute("aria-pressed",c===b)})};
+</script>
+</body>
+</html>
